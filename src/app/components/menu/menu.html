@@ -1,0 +1,93 @@
+<section class="menu-page">
+  <header class="menu-hero">
+    <p class="eyebrow">Authentic Italian Kitchen</p>
+    <h1>Our Menu</h1>
+  </header>
+
+  <div class="filters" aria-label="Menu filters">
+    <label>
+      <span>Search</span>
+      <input
+        type="search"
+        [(ngModel)]="searchText"
+        (ngModelChange)="applyFilters()"
+        placeholder="Search dishes..."
+      />
+    </label>
+    <label>
+      <span>Category</span>
+      <select [(ngModel)]="categoryId" (ngModelChange)="applyFilters()">
+        <option value="">All</option>
+        @for (category of categories(); track category.id) {
+          <option [value]="category.id">{{ category.name }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (loading()) {
+    <div class="state" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>Loading menu...</p>
+    </div>
+  } @else if (error()) {
+    <div class="state error-state" role="alert">
+      <p>{{ error() }}</p>
+      <button class="secondary-button" type="button" (click)="load()">Try again</button>
+    </div>
+  } @else if (filteredProducts().length === 0) {
+    <div class="state">
+      <p>No dishes match your search.</p>
+    </div>
+  } @else {
+    <div class="product-grid">
+      @for (product of filteredProducts(); track product.id) {
+        <button
+          class="product-card"
+          type="button"
+          (click)="openDetails(product, $event)"
+          [attr.aria-label]="'View details for ' + product.name"
+        >
+          <img
+            [src]="product.imageUrl || '/favicon.ico'"
+            [alt]="product.name"
+            (error)="onImageError($event)"
+          />
+          <span class="card-content">
+            <span class="card-heading">
+              <strong>{{ product.name }}</strong>
+              <span>{{ product.price | currency:'USD' }}</span>
+            </span>
+            <span class="category-tag">{{ categoryName(product.categoryId) }}</span>
+            <span class="description">{{ product.description }}</span>
+          </span>
+        </button>
+      }
+    </div>
+  }
+</section>
+
+@if (selectedProduct(); as product) {
+  <div
+    class="modal-backdrop"
+    role="presentation"
+    (click)="closeDetails()"
+  >
+    <section
+      class="product-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="product-title"
+      (click)="$event.stopPropagation()"
+    >
+      <button class="modal-close" type="button" aria-label="Close product details" (click)="closeDetails()">×</button>
+      <img [src]="product.imageUrl || '/favicon.ico'" [alt]="product.name" (error)="onImageError($event)" />
+      <div class="modal-content">
+        <p class="category-tag">{{ categoryName(product.categoryId) }}</p>
+        <h2 id="product-title">{{ product.name }}</h2>
+        <p>{{ product.description }}</p>
+        <strong class="modal-price">{{ product.price | currency:'USD' }}</strong>
+      </div>
+    </section>
+  </div>
+}

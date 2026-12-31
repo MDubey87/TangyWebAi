@@ -1,0 +1,114 @@
+# Restaurant Website - Implementation Requirements
+
+## Goal
+Build an Angular restaurant website using browser localStorage. Customers can browse and search the menu. An accessible admin page can create, update, and delete products and categories. Authentication will be added later, so do not add login or route protection for this task.
+
+## Technology
+- Angular 22 standalone components and Angular Router.
+- Store products and categories in browser localStorage; do not use Firebase.
+- Use a separate typed service for all local data operations.
+- Initialize localStorage from a local JSON seed file only when no database exists. Do not overwrite existing edits or restore deleted items on reload.
+- Persist CRUD changes in localStorage. The JSON file is a read-only seed, not a writable database.
+- Data is specific to the browser and origin, is not shared across devices, and may be removed by clearing browser storage.
+- Keep the existing project structure and package scripts.
+- Use plain CSS; do not add Bootstrap, Tailwind, Angular Material, or other CSS frameworks.
+- Put shared variables, typography, buttons, inputs, and modal styles in `src/styles.css`.
+- Put page/component-specific styles in their Angular component `.css` files.
+- Use CSS variables for colors, spacing, borders, and shadows.
+- Use CSS Grid and Flexbox for responsive layouts.
+- Add mobile media queries for menu cards, search/filter controls, tables/forms, and the admin page.
+
+## Pages and Routes
+1. `/` - Public menu
+2. `/admin` - Product and category management
+
+Use an appropriate responsive layout and navigation. The admin route is intentionally public until authentication is implemented.
+
+## Public Menu
+- Load and display products from localStorage.
+- Show each product's name, image, description, category, and price.
+- Add a text search that matches product name or description, case-insensitively.
+- Add a category dropdown containing all stored categories plus an "All" option.
+- Search and category filter must work together.
+- Show a message when no products match.
+- Clicking or activating a product card opens a details modal containing the product image, name, description, category, and price.
+- The modal must close with its close button, backdrop click, or Escape key and restore focus to the opened card.
+- Show a loading spinner while menu data loads.
+- Show a clear, visible error message and retry action if loading local data fails.
+- Provide image fallbacks for missing or broken image URLs.
+- Use responsive cards and a readable empty/loading/error state.
+
+## Admin Page
+- Provide separate Product and Category management sections or tabs.
+- Category CRUD:
+  - Create, edit, and delete categories.
+  - Category fields: name.
+  - Names are required, unique (case-insensitive), and trimmed.
+  - Confirm before deletion.
+- Product CRUD:
+  - Create, edit, and delete products.
+  - Product fields: name, description, category, price, and imageUrl.
+  - Name and category are required; description is required; price must be zero or greater; imageUrl must be a valid HTTP(S) URL or local `/Images/` path when supplied.
+  - Load category choices from the local categories table for create/edit forms.
+  - Add category selection validation and prevent saving if no category is available.
+  - Confirm before deletion.
+  - Show clear save, delete, validation, loading, and error feedback.
+- Deleting a category that is referenced by products must be prevented or clearly require a confirmation and update strategy. Do not leave orphaned product categories.
+
+## Local Data
+Store a single localStorage database containing two arrays:
+
+`categories`
+- `id`
+- `name`
+
+`products`
+- `id`
+- `name`
+- `description`
+- `categoryId`
+- `price`
+- `imageUrl`
+
+Use normalized category references with `categoryId`, not category names. Reject deletion of a category that products reference.
+
+## Seed Data
+Seed the local database automatically on first use from a local JSON file.
+- Categories: Entree, Appetizer, Dessert.
+- Create these 12 products using their matching images in `public/Images`:
+  - Caprese: Appetizer
+  - Bruschetta: Appetizer
+  - Focaccia: Appetizer
+  - Cacio e Pepe: Entree
+  - Margherita Pizza: Entree
+  - Pasta al Pomodoro: Entree
+  - Pesto Genovese: Entree
+  - Pesto Pizza: Entree
+  - Ravioli di Spinaci: Entree
+  - Cannoli: Dessert
+  - Panna Cotta: Dessert
+  - Tiramisu: Dessert
+- Generate reasonable descriptions and prices; use a distinct local image for each product.
+- Do not reseed or overwrite an existing database; report storage errors rather than silently resetting data.
+
+## Storage and Security
+- No Firebase configuration, credentials, or network access are required.
+- Local storage is not a shared database or an access-control mechanism; do not use this design for shared or sensitive production data.
+
+## Quality and Testing
+- Add unit tests with Vitest beside the units they cover.
+- Mock the data service in component tests and test the storage service separately.
+- Test search, category filtering, combined filtering, form validation, no-results behavior, and key CRUD service behavior.
+- No snapshot tests; assert rendered text or explicit values.
+- Run `npm test` and `npm run build`; both must pass.
+
+## Acceptance Criteria
+- Public menu loads local data and handles loading/error/empty states.
+- Name/description search and category filtering work together.
+- Product details open in an accessible modal.
+- Admin can create, edit, and delete products and categories.
+- Category dropdown is populated from local data and no categories are hardcoded in the UI.
+- Seed data exists for 3 categories and 12 products.
+- Changes persist after reload in the same browser and no Firebase connection is needed.
+- No authentication is implemented.
+- The app is responsive and usable on desktop and mobile.

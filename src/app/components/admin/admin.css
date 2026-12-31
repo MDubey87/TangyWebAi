@@ -1,0 +1,166 @@
+.admin-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 24px 72px;
+}
+
+.page-header {
+  margin-bottom: 24px;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: clamp(2.2rem, 5vw, 3.5rem);
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs button {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  padding: 12px 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tabs button.active {
+  border-bottom-color: var(--terracotta);
+  color: var(--terracotta);
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.admin-form,
+.table-card,
+.feedback {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.admin-form {
+  display: grid;
+  gap: 16px;
+  padding: 22px;
+}
+
+.admin-form h2,
+.table-card h2 {
+  margin: 0 0 4px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.field-error,
+.empty-copy {
+  color: var(--danger);
+  font-size: 0.86rem;
+}
+
+.table-card {
+  min-width: 0;
+  padding: 22px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+}
+
+th,
+td {
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+th {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.feedback {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  font-weight: 700;
+}
+
+.feedback.success {
+  color: #245b3a;
+  background: #edf7ef;
+  border-color: #b8daba;
+}
+
+.feedback.error {
+  color: var(--danger);
+  background: #fff2ef;
+  border-color: #f1c2b9;
+}
+
+.state {
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  color: var(--muted);
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 4px solid var(--border);
+  border-top-color: var(--terracotta);
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 850px) {
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-page {
+    padding: 32px 16px 48px;
+  }
+
+  .admin-form,
+  .table-card {
+    padding: 16px;
+  }
+
+  th,
+  td {
+    padding-inline: 7px;
+  }
+}

@@ -1,0 +1,135 @@
+<section class="admin-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Management</p>
+      <h1>Restaurant Admin</h1>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Admin sections">
+    <button type="button" [class.active]="activeTab() === 'categories'" (click)="setTab('categories')">Categories</button>
+    <button type="button" [class.active]="activeTab() === 'products'" (click)="setTab('products')">Products</button>
+  </nav>
+
+  @if (loading()) {
+    <div class="state" role="status"><span class="spinner"></span><p>Loading admin data...</p></div>
+  } @else {
+    @if (message()) { <p class="feedback success" role="status">{{ message() }}</p> }
+    @if (error()) { <p class="feedback error" role="alert">{{ error() }}</p> }
+
+    @if (activeTab() === 'categories') {
+      <div class="admin-grid">
+        <form class="admin-form" [formGroup]="categoryForm" (ngSubmit)="saveCategory()">
+          <h2>{{ editingCategory() ? 'Edit category' : 'Add category' }}</h2>
+          <label>
+            <span>Name</span>
+            <input type="text" formControlName="name" placeholder="Category name" />
+          </label>
+          @if (categoryForm.controls.name.touched && categoryForm.controls.name.invalid) {
+            <p class="field-error">Enter at least 2 characters.</p>
+          }
+          <div class="form-actions">
+            <button class="primary-button" type="submit" [disabled]="saving()">
+              {{ saving() ? 'Saving...' : editingCategory() ? 'Update' : 'Create' }}
+            </button>
+            @if (editingCategory()) {
+              <button class="secondary-button" type="button" (click)="cancelCategoryEdit()">Cancel</button>
+            }
+          </div>
+        </form>
+
+        <div class="table-card">
+          <h2>Categories</h2>
+          @if (categories().length === 0) {
+            <p class="empty-copy">No categories have been added.</p>
+          } @else {
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Name</th><th>Actions</th></tr></thead>
+                <tbody>
+                  @for (category of categories(); track category.id) {
+                    <tr>
+                      <td>{{ category.name }}</td>
+                      <td>
+                        <button class="text-button" type="button" (click)="editCategory(category)">Edit</button>
+                        <button class="danger-button" type="button" (click)="deleteCategory(category)">Delete</button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="admin-grid">
+        <form class="admin-form" [formGroup]="productForm" (ngSubmit)="saveProduct()">
+          <h2>{{ editingProduct() ? 'Edit product' : 'Add product' }}</h2>
+          <label>
+            <span>Name</span>
+            <input type="text" formControlName="name" />
+          </label>
+          <label>
+            <span>Description</span>
+            <textarea rows="4" formControlName="description"></textarea>
+          </label>
+          <label>
+            <span>Category</span>
+            <select formControlName="categoryId">
+              <option value="">Select category</option>
+              @for (category of categories(); track category.id) {
+                <option [value]="category.id">{{ category.name }}</option>
+              }
+            </select>
+          </label>
+          <label>
+            <span>Price</span>
+            <input type="number" min="0" step="0.01" formControlName="price" />
+          </label>
+          <label>
+            <span>Image URL</span>
+            <input type="text" formControlName="imageUrl" placeholder="/Images/dish.png or https://..." />
+          </label>
+          @if (productForm.touched && productForm.invalid) {
+            <p class="field-error">Complete all required fields, use a valid URL, and enter a non-negative price.</p>
+          }
+          <div class="form-actions">
+            <button class="primary-button" type="submit" [disabled]="saving()">
+              {{ saving() ? 'Saving...' : editingProduct() ? 'Update' : 'Create' }}
+            </button>
+            @if (editingProduct()) {
+              <button class="secondary-button" type="button" (click)="cancelProductEdit()">Cancel</button>
+            }
+          </div>
+        </form>
+
+        <div class="table-card">
+          <h2>Products</h2>
+          @if (products().length === 0) {
+            <p class="empty-copy">No products have been added.</p>
+          } @else {
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Actions</th></tr></thead>
+                <tbody>
+                  @for (product of products(); track product.id) {
+                    <tr>
+                      <td>{{ product.name }}</td>
+                      <td>{{ categoryName(product.categoryId) }}</td>
+                      <td>{{ product.price | currency:'USD' }}</td>
+                      <td>
+                        <button class="text-button" type="button" (click)="editProduct(product)">Edit</button>
+                        <button class="danger-button" type="button" (click)="deleteProduct(product)">Delete</button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  }
+</section>

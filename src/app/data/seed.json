@@ -1,0 +1,21 @@
+{
+  "categories": [
+    { "id": "entree", "name": "Entree" },
+    { "id": "appetizer", "name": "Appetizer" },
+    { "id": "dessert", "name": "Dessert" }
+  ],
+  "products": [
+    { "id": "caprese", "name": "Caprese", "categoryId": "appetizer", "price": 12.5, "description": "Ripe tomatoes, fresh mozzarella, basil, and balsamic.", "imageUrl": "/Images/Caprese.png" },
+    { "id": "bruschetta", "name": "Bruschetta", "categoryId": "appetizer", "price": 10.5, "description": "Toasted bread with tomato, garlic, basil, and olive oil.", "imageUrl": "/Images/Bruschetta.png" },
+    { "id": "focaccia", "name": "Focaccia", "categoryId": "appetizer", "price": 8.5, "description": "Herb-roasted Italian flatbread with olive oil.", "imageUrl": "/Images/Focaccia.png" },
+    { "id": "cacio-e-pepe", "name": "Cacio e Pepe", "categoryId": "entree", "price": 18.5, "description": "Roman-style pasta with Pecorino Romano and black pepper.", "imageUrl": "/Images/Cacio_e_Pepe.png" },
+    { "id": "margherita-pizza", "name": "Margherita Pizza", "categoryId": "entree", "price": 16.5, "description": "Wood-fired pizza with tomato, mozzarella, and basil.", "imageUrl": "/Images/Margherita_Pizza.png" },
+    { "id": "pasta-al-pomodoro", "name": "Pasta al Pomodoro", "categoryId": "entree", "price": 17.5, "description": "Pasta tossed with a classic fresh tomato sauce.", "imageUrl": "/Images/Pasta_al_Pomodoro.png" },
+    { "id": "pesto-genovese", "name": "Pesto Genovese", "categoryId": "entree", "price": 19.5, "description": "Pasta finished with basil pesto, Parmesan, and pine nuts.", "imageUrl": "/Images/Pesto_Genovese.png" },
+    { "id": "pesto-pizza", "name": "Pesto Pizza", "categoryId": "entree", "price": 18.5, "description": "Pizza topped with basil pesto, mozzarella, and herbs.", "imageUrl": "/Images/Pesto_Pizza.png" },
+    { "id": "ravioli-di-spinaci", "name": "Ravioli di Spinaci", "categoryId": "entree", "price": 20.5, "description": "Spinach-filled ravioli with a delicate Italian sauce.", "imageUrl": "/Images/Ravioli_di_Spinaci.png" },
+    { "id": "cannoli", "name": "Cannoli", "categoryId": "dessert", "price": 9.5, "description": "Crisp pastry shells filled with sweet ricotta cream.", "imageUrl": "/Images/Cannoli.png" },
+    { "id": "panna-cotta", "name": "Panna Cotta", "categoryId": "dessert", "price": 9, "description": "Silky vanilla cream dessert with a berry finish.", "imageUrl": "/Images/Panna_Cotta.png" },
+    { "id": "tiramisu", "name": "Tiramisu", "categoryId": "dessert", "price": 10, "description": "Espresso-soaked layers with mascarpone and cocoa.", "imageUrl": "/Images/Tiramisu.png" }
+  ]
+}

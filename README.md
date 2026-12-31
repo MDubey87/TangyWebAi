@@ -44,6 +44,12 @@ To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use th
 ng test
 ```
 
+## Local data
+
+The app initializes browser localStorage from `src/app/data/seed.json` on first use, with three categories and twelve products. Product images are in `public/Images`. No Firebase connection or credentials are required.
+
+Changes made on the admin page persist in localStorage for the same browser and origin; the JSON file is not modified. Data is not shared with other browsers, devices, or users. Clearing site data removes changes and reloads the seed on the next visit. Browser storage is not suitable for sensitive data or a shared production menu.
+
 ## Running end-to-end tests
 
 For end-to-end (e2e) testing, run:
