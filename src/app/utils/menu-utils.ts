@@ -1,5 +1,8 @@
 import { Product } from '../models/restaurant.models';
 
+export const MAX_IMAGE_BYTES = 1024 * 1024;
+const MAX_IMAGE_BASE64_LENGTH = 4 * Math.ceil(MAX_IMAGE_BYTES / 3);
+
 export function filterProducts(
   products: Product[],
   searchText: string,
@@ -17,10 +20,19 @@ export function filterProducts(
 }
 
 export function isValidImageUrl(value: string): boolean {
-  if (!value.trim()) return true;
-  if (/^\/Images\/[^/?#]+$/i.test(value.trim())) return true;
+  const image = value.trim();
+  if (!image) return true;
+  if (/^\/Images\/[^/?#]+$/i.test(image)) return true;
+  const dataUrl = /^data:image\/(?:png|jpeg|gif|webp);base64,(.*)$/i.exec(image);
+  if (dataUrl) {
+    const data = dataUrl[1];
+    const padding = data.endsWith('==') ? 2 : data.endsWith('=') ? 1 : 0;
+    return data.length > 0 && data.length <= MAX_IMAGE_BASE64_LENGTH &&
+      data.length % 4 === 0 && data.length / 4 * 3 - padding <= MAX_IMAGE_BYTES &&
+      /^[A-Za-z0-9+/]+={0,2}$/.test(data);
+  }
   try {
-    const url = new URL(value);
+    const url = new URL(image);
     return url.protocol === 'http:' || url.protocol === 'https:';
   } catch {
     return false;

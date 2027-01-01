@@ -44,4 +44,11 @@ describe('menu filtering', () => {
     expect(isValidImageUrl('/Images/Caprese.png')).toBe(true);
     expect(isValidImageUrl('//example.com/image.png')).toBe(false);
   });
+
+  it('accepts supported, size-limited uploaded images and rejects other data URLs', () => {
+    expect(isValidImageUrl('data:image/png;base64,YQ==')).toBe(true);
+    expect(isValidImageUrl('data:image/svg+xml;base64,YQ==')).toBe(false);
+    expect(isValidImageUrl('data:image/png;base64,%%%')).toBe(false);
+    expect(isValidImageUrl(`data:image/png;base64,${'YWFh'.repeat(349526)}`)).toBe(false);
+  });
 });

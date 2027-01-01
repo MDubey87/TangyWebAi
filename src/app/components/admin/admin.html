@@ -9,10 +9,70 @@
   <nav class="tabs" aria-label="Admin sections">
     <button type="button" [class.active]="activeTab() === 'categories'" (click)="setTab('categories')">Categories</button>
     <button type="button" [class.active]="activeTab() === 'products'" (click)="setTab('products')">Products</button>
+    <button type="button" [class.active]="activeTab() === 'users'" (click)="setTab('users')">Users</button>
   </nav>
 
   @if (loading()) {
     <div class="state" role="status"><span class="spinner"></span><p>Loading admin data...</p></div>
+  } @else if (activeTab() === 'users') {
+    @if (message()) { <p class="feedback success" role="status">{{ message() }}</p> }
+    @if (error()) { <p class="feedback error" role="alert">{{ error() }}</p> }
+    <div class="admin-grid">
+      <form class="admin-form" [formGroup]="userForm" (ngSubmit)="saveUser()">
+        <h2>{{ editingUser() ? 'Edit user' : 'Add user' }}</h2>
+        <label>
+          <span>Username</span>
+          <input type="text" formControlName="username" autocomplete="username" />
+        </label>
+        <label>
+          <span>Password</span>
+          <input type="password" formControlName="password" autocomplete="new-password" />
+        </label>
+        <label>
+          <span>Role</span>
+          <select formControlName="role">
+            <option value="User">User</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </label>
+        @if (userForm.touched && userForm.invalid) {
+          <p class="field-error">Enter a username of at least 3 characters and a password of at least 6 characters.</p>
+        }
+        <div class="form-actions">
+          <button class="primary-button" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Saving...' : editingUser() ? 'Update' : 'Create' }}
+          </button>
+          @if (editingUser()) {
+            <button class="secondary-button" type="button" (click)="cancelUserEdit()">Cancel</button>
+          }
+        </div>
+      </form>
+
+      <div class="table-card">
+        <h2>Users</h2>
+        @if (users().length === 0) {
+          <p class="empty-copy">No users have been added.</p>
+        } @else {
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Username</th><th>Role</th><th>Actions</th></tr></thead>
+              <tbody>
+                @for (user of users(); track user.id) {
+                  <tr>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.role }}</td>
+                    <td>
+                      <button class="text-button" type="button" (click)="editUser(user)">Edit</button>
+                      <button class="danger-button" type="button" (click)="deleteUser(user)">Delete</button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
   } @else {
     @if (message()) { <p class="feedback success" role="status">{{ message() }}</p> }
     @if (error()) { <p class="feedback error" role="alert">{{ error() }}</p> }
@@ -88,11 +148,22 @@
             <input type="number" min="0" step="0.01" formControlName="price" />
           </label>
           <label>
-            <span>Image URL</span>
-            <input type="text" formControlName="imageUrl" placeholder="/Images/dish.png or https://..." />
+            <span>Product image (optional)</span>
+            <input #imageInput type="file" accept="image/png,image/jpeg,image/gif,image/webp"
+              [disabled]="saving()" (change)="selectImage($event)" />
           </label>
+          <p>PNG, JPEG, GIF, or WebP; maximum 1 MiB. Images are stored in this browser.</p>
+          @if (selectedImage(); as image) {
+            <p>Selected: {{ image.name }}</p>
+          }
+          @if (editingProduct() && !selectedImage()) {
+            <p>Leave the image unchanged by selecting no file.</p>
+          }
+          @if (imageError()) {
+            <p class="field-error" role="alert">{{ imageError() }}</p>
+          }
           @if (productForm.touched && productForm.invalid) {
-            <p class="field-error">Complete all required fields, use a valid URL, and enter a non-negative price.</p>
+            <p class="field-error">Complete all required fields and enter a non-negative price.</p>
           }
           <div class="form-actions">
             <button class="primary-button" type="submit" [disabled]="saving()">

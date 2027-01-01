@@ -1,0 +1,34 @@
+<section class="login-page">
+  <form class="login-card" [formGroup]="loginForm" (ngSubmit)="submit()">
+    <p class="eyebrow">Tangy AI</p>
+    <h1>Sign in</h1>
+    <p class="login-copy">Sign in to browse the menu or manage the restaurant.</p>
+
+    @if (error()) {
+      <p class="feedback error" role="alert">{{ error() }}</p>
+    }
+
+    <label>
+      <span>Username</span>
+      <input type="text" formControlName="username" autocomplete="username" />
+    </label>
+    <label>
+      <span>Password</span>
+      <input type="password" formControlName="password" autocomplete="current-password" />
+    </label>
+
+    @if (loginForm.touched && loginForm.invalid) {
+      <p class="field-error">Enter your username and password.</p>
+    }
+
+    <button class="primary-button" type="submit" [disabled]="submitting()">
+      {{ submitting() ? 'Signing in...' : 'Sign in' }}
+    </button>
+
+    <div class="demo-accounts">
+      <strong>Demo accounts</strong>
+      <span>Admin: <code>admin</code> / <code>admin123</code></span>
+      <span>User: <code>user</code> / <code>user123</code></span>
+    </div>
+  </form>
+</section>

@@ -1,11 +1,14 @@
 # Restaurant Website - Implementation Requirements
 
 ## Goal
-Build an Angular restaurant website using browser localStorage. Customers can browse and search the menu. An accessible admin page can create, update, and delete products and categories. Authentication will be added later, so do not add login or route protection for this task.
+Build an Angular restaurant website using browser localStorage. Users authenticate with a local login page, browse and search the menu, and users with the Admin role manage users, products, and categories. Authentication and authorization are intentionally demo-only because localStorage is not a secure shared backend.
 
 ## Technology
 - Angular 22 standalone components and Angular Router.
-- Store products and categories in browser localStorage; do not use Firebase.
+- Store users, sessions, products, and categories in browser localStorage; do not use Firebase.
+- Use two user roles: User and Admin.
+- Use Angular route guards to protect the menu and admin routes.
+- Use a separate typed authentication service for local login, logout, session, and user-management operations.
 - Use a separate typed service for all local data operations.
 - Initialize localStorage from a local JSON seed file only when no database exists. Do not overwrite existing edits or restore deleted items on reload.
 - Persist CRUD changes in localStorage. The JSON file is a read-only seed, not a writable database.
@@ -19,10 +22,17 @@ Build an Angular restaurant website using browser localStorage. Customers can br
 - Add mobile media queries for menu cards, search/filter controls, tables/forms, and the admin page.
 
 ## Pages and Routes
-1. `/` - Public menu
-2. `/admin` - Product and category management
+1. `/login` - Sign-in page
+2. `/` - Protected public menu for authenticated User and Admin roles
+3. `/admin` - Protected product, category, and user management for Admin role only
+4. Unknown routes - Redirect to `/`
 
-Use an appropriate responsive layout and navigation. The admin route is intentionally public until authentication is implemented.
+Use an appropriate responsive layout and navigation.
+- Unauthenticated requests for `/` or `/admin` redirect to `/login`.
+- Authenticated User accounts may access `/` and may not access `/admin`.
+- Authenticated Admin accounts may access `/` and `/admin`.
+- Hide Admin navigation and controls from User accounts.
+- Logout clears the local session and returns the user to `/login`.
 
 ## Public Menu
 - Load and display products from localStorage.
@@ -39,6 +49,17 @@ Use an appropriate responsive layout and navigation. The admin route is intentio
 - Use responsive cards and a readable empty/loading/error state.
 
 ## Admin Page
+- Only Admin role users can open this page.
+- Provide separate Product, Category, and User management tabs.
+- User management:
+  - Create, edit, and delete local users.
+  - User fields: username, password, and role.
+  - Username is required, unique case-insensitively, trimmed, and at least 3 characters.
+  - Password is required and at least 6 characters.
+  - Role must be either User or Admin.
+  - Confirm before deletion.
+  - Prevent deleting or demoting the final Admin account.
+  - Prevent deleting the currently signed-in user.
 - Provide separate Product and Category management sections or tabs.
 - Category CRUD:
   - Create, edit, and delete categories.
@@ -48,7 +69,10 @@ Use an appropriate responsive layout and navigation. The admin route is intentio
 - Product CRUD:
   - Create, edit, and delete products.
   - Product fields: name, description, category, price, and imageUrl.
-  - Name and category are required; description is required; price must be zero or greater; imageUrl must be a valid HTTP(S) URL or local `/Images/` path when supplied.
+  - Name and category are required; description is required; price must be zero or greater.
+  - Let administrators select an optional PNG, JPEG, GIF, or WebP image up to 1 MiB when creating or updating a product. Keep the existing image when no replacement is selected.
+  - Store selected image data with the product in browser localStorage, not in `public/Images`. Existing HTTP(S) and `/Images/` references must continue to work.
+  - Clearly report invalid files, image read failures, and browser storage quota errors.
   - Load category choices from the local categories table for create/edit forms.
   - Add category selection validation and prevent saving if no category is available.
   - Confirm before deletion.
@@ -56,7 +80,7 @@ Use an appropriate responsive layout and navigation. The admin route is intentio
 - Deleting a category that is referenced by products must be prevented or clearly require a confirmation and update strategy. Do not leave orphaned product categories.
 
 ## Local Data
-Store a single localStorage database containing two arrays:
+Store restaurant data in the existing localStorage database containing two arrays:
 
 `categories`
 - `id`
@@ -71,6 +95,17 @@ Store a single localStorage database containing two arrays:
 - `imageUrl`
 
 Use normalized category references with `categoryId`, not category names. Reject deletion of a category that products reference.
+
+Store local authentication separately in browser localStorage:
+- `tangy-users` contains an array of user records.
+- `tangy-session` contains the active session user ID.
+- User records include `id`, `username`, `password`, and `role`.
+- Seed demo accounts on first use:
+  - Admin: username `admin`, password `admin123`
+  - User: username `user`, password `user123`
+- Preserve existing users and active sessions across reloads.
+- Report malformed or unavailable local storage without silently resetting records.
+- Passwords and sessions stored in browser localStorage are for demonstration only and must not be considered secure authentication.
 
 ## Seed Data
 Seed the local database automatically on first use from a local JSON file.
@@ -93,16 +128,24 @@ Seed the local database automatically on first use from a local JSON file.
 
 ## Storage and Security
 - No Firebase configuration, credentials, or network access are required.
-- Local storage is not a shared database or an access-control mechanism; do not use this design for shared or sensitive production data.
+- Local storage is not a shared database or a secure access-control mechanism; do not use this design for shared or sensitive production data.
+- Route guards improve application navigation but cannot protect data from browser inspection or modification.
 
 ## Quality and Testing
 - Add unit tests with Vitest beside the units they cover.
-- Mock the data service in component tests and test the storage service separately.
-- Test search, category filtering, combined filtering, form validation, no-results behavior, and key CRUD service behavior.
+- Mock or isolate data services in component tests and test auth and storage services separately.
+- Test login success/failure, session restore/logout, role guards, Admin/User navigation, user CRUD, duplicate users, final-admin protection, search, category filtering, combined filtering, form validation, no-results behavior, and key menu/category/product CRUD service behavior.
 - No snapshot tests; assert rendered text or explicit values.
 - Run `npm test` and `npm run build`; both must pass.
 
 ## Acceptance Criteria
+- Login page accepts the seeded Admin and User accounts.
+- User role can access only the menu.
+- Admin role can access menu and admin management, including users.
+- Admin can create, edit, and delete local users.
+- Only the Admin role can open or manage category and product CRUD.
+- Unauthenticated users are redirected to login.
+- Logout clears the session.
 - Public menu loads local data and handles loading/error/empty states.
 - Name/description search and category filtering work together.
 - Product details open in an accessible modal.
@@ -110,5 +153,5 @@ Seed the local database automatically on first use from a local JSON file.
 - Category dropdown is populated from local data and no categories are hardcoded in the UI.
 - Seed data exists for 3 categories and 12 products.
 - Changes persist after reload in the same browser and no Firebase connection is needed.
-- No authentication is implemented.
+- Local authentication and role guards are implemented, without claiming production security.
 - The app is responsive and usable on desktop and mobile.

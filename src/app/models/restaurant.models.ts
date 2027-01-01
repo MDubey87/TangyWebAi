@@ -19,3 +19,14 @@ export interface ProductInput {
   price: number;
   imageUrl: string;
 }
+
+export type UserRole = 'User' | 'Admin';
+
+export interface User {
+  id: string;
+  username: string;
+  password: string;
+  role: UserRole;
+}
+
+export type UserInput = Omit<User, 'id'>;

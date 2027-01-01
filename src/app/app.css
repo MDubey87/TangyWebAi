@@ -61,6 +61,23 @@
   color: var(--terracotta);
 }
 
+.session-user {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.logout-button {
+  min-height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  padding-inline: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
 main {
   min-height: calc(100vh - 72px);
 }

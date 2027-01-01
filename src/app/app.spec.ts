@@ -15,7 +15,6 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.textContent).toContain('Menu');
-    expect(compiled.textContent).toContain('Admin');
+    expect(compiled.textContent).toContain('Login');
   });
 });

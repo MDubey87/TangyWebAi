@@ -4,6 +4,8 @@ Tangy AI is a responsive Angular restaurant menu application with a public brows
 
 This application was created as a learning project for using GitHub Copilot as an AI coding assistant.
 
+It includes demo-only local authentication and role-based navigation. Users must sign in before using the menu, and only accounts with the Admin role can open or change the administration area.
+
 ## Features
 
 ### Public menu
@@ -24,12 +26,23 @@ This application was created as a learning project for using GitHub Copilot as a
 - Trim and de-duplicate category names case-insensitively
 - Create, edit, and delete products
 - Associate products with dynamically loaded categories
-- Validate product names, descriptions, categories, prices, and image URLs
+- Upload or replace product images when creating or editing products
+- Validate product names, descriptions, categories, prices, and image files
 - Prevent deletion of categories referenced by products
 - Confirm destructive category and product deletions
 - Show save, delete, validation, loading, and error feedback
+- Create, edit, and delete local users
+- Assign Admin or User roles
+- Prevent deletion or demotion of the final administrator
 
-The admin route is public in this version. Authentication is intentionally not implemented.
+### Authentication
+
+- Sign in with a local username and password
+- Restore the active session after a page reload
+- Log out from the header
+- Restrict the admin route to the Admin role
+- Redirect unauthenticated users to the login page
+- Use demo credentials because localStorage is not secure authentication
 
 ## Technology
 
@@ -49,8 +62,11 @@ No CSS framework or external UI library is used.
 | Route | Page | Purpose |
 | --- | --- | --- |
 | `/` | Menu | Browse and filter dishes |
-| `/admin` | Admin | Manage categories and products |
+| `/login` | Login | Sign in with a local account |
+| `/admin` | Admin | Manage users, categories, and products; Admin role required |
 | Any unknown route | Redirect | Redirects to `/` |
+
+Unauthenticated users are redirected to `/login`. The User role can access only `/` and the menu; the Admin role can access both `/` and `/admin`.
 
 ## Data Storage
 
@@ -78,6 +94,22 @@ interface Product {
 }
 ```
 
+Authentication data is stored separately:
+
+```text
+tangy-users
+tangy-session
+```
+
+`tangy-users` contains local user records with `id`, `username`, `password`, and `role`. `tangy-session` contains the active session user ID.
+
+Demo accounts are seeded on first use:
+
+| Role | Username | Password |
+| --- | --- | --- |
+| Admin | `admin` | `admin123` |
+| User | `user` | `user123` |
+
 On the first visit, `seed.json` initializes the database with:
 
 - 3 categories: Entree, Appetizer, and Dessert
@@ -85,7 +117,9 @@ On the first visit, `seed.json` initializes the database with:
 
 Existing stored data is never replaced or reseeded when the application reloads. Changes remain in the current browser and origin only. Clearing browser site data removes the database and restores the seed on the next first use.
 
-This design is not shared storage and is not suitable for authentication, sensitive data, or a shared production database.
+Uploaded product images are stored as data URLs within the product data in `localStorage`, not in `public/Images`. They remain available after reload in the same browser and origin, but browser storage is limited; saving reports an error if the quota is exceeded. Existing seeded images remain in `public/Images`.
+
+This design is not shared storage and is not suitable for secure authentication or sensitive data. Passwords and route guards are demo-only and must not be considered production security.
 
 ## Getting Started
 
@@ -168,6 +202,15 @@ TangyWebAi/
 
 ## Validation Rules
 
+### Users
+
+- Username is required and must contain at least 3 characters
+- Username must be unique without regard to case
+- Password is required and must contain at least 6 characters
+- Role must be `User` or `Admin`
+- The final administrator cannot be deleted or demoted
+- The currently signed-in user cannot be deleted
+
 ### Categories
 
 - Name is required
@@ -182,8 +225,9 @@ TangyWebAi/
 - Description is required
 - Category is required and must exist
 - Price must be a finite number of zero or greater
-- Image URL may be omitted
-- Image URL must be an HTTP(S) URL or a local `/Images/<file>` path
+- An image is optional; select a PNG, JPEG, GIF, or WebP file no larger than 1 MiB
+- When editing, leave the file selection empty to keep the current image
+- Existing HTTP(S) and local `/Images/<file>` image references remain supported
 - At least one category must exist before a product can be created
 
 ## Resetting Demo Data
@@ -192,7 +236,7 @@ To return to the original seed data, clear the application's site data in the br
 
 1. Open browser developer tools
 2. Find Application or Storage
-3. Remove the `tangy-restaurant-db` local storage key, or clear site data
+3. Remove `tangy-restaurant-db`, `tangy-users`, and `tangy-session`, or clear site data
 4. Reload the application
 
 This deletes local CRUD changes for that browser and origin.
